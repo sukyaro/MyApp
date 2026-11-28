@@ -74,7 +74,7 @@ public class UsersController : ControllerBase
 
 
     [HttpDelete("{id}")]
-    public async Tasl<IActionResult> DeleteUser(int id)
+    public async Task<IActionResult> DeleteUser(int id)
     {
         var user = await _db.Users.FindAsync(id);
         if (user == null)
