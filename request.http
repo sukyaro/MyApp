@@ -1,1 +1,20 @@
-GET http://localhost:5238/api/health
+### Get all users
+GET http://localhost:5238/api/users
+
+
+### Create user
+POST http://localhost:5238/api/users
+Content-Type: application/json
+
+{
+    "name": "TestUser2"
+}
+
+
+### Create invalid user
+POST http://localhost:5238/api/users
+Content-Type: application/json
+
+{
+    "name": "ab"
+}
