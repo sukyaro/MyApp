@@ -72,6 +72,27 @@ public class UsersController : ControllerBase
         return Ok(user);
     }
 
+    [HttpGet("name/{name}")]
+    public async Task<ActionResult<UserDTO>> GetUserByName(string name)
+    {
+        var user = await _db.Users
+            .Where(user => user.Name == name)
+            .Select(user => new UserDTO
+            {
+                Id = user.Id,
+                Name = user.Name,
+                CreatedAt = user.CreatedAt
+            })
+            .FirstOrDefaultAsync();
+
+        if (user == null)
+        {
+            return NotFound();
+        }
+
+        return Ok(user);
+    }
+
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteUser(int id)

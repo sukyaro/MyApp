@@ -1,98 +1,314 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+// import * as Device from 'expo-device';
+// import { Platform, StyleSheet } from 'react-native';
+// import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+// import { AnimatedIcon } from '@/components/animated-icon';
+// import { HintRow } from '@/components/hint-row';
+// import { ThemedText } from '@/components/themed-text';
+// import { ThemedView } from '@/components/themed-view';
+// import { WebBadge } from '@/components/web-badge';
+// import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+// function getDevMenuHint() {
+//   if (Platform.OS === 'web') {
+//     return <ThemedText type="small">use browser devtools</ThemedText>;
+//   }
+//   if (Device.isDevice) {
+//     return (
+//       <ThemedText type="small">
+//         shake device or press <ThemedText type="code">m</ThemedText> in terminal
+//       </ThemedText>
+//     );
+//   }
+//   const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+//   return (
+//     <ThemedText type="small">
+//       press <ThemedText type="code">{shortcut}</ThemedText>
+//     </ThemedText>
+//   );
+// }
+
+// export default function HomeScreen() {
+//   return (
+//     <ThemedView style={styles.container}>
+//       <SafeAreaView style={styles.safeArea}>
+//         <ThemedView style={styles.heroSection}>
+//           <AnimatedIcon />
+//           <ThemedText type="title" style={styles.title}>
+//             Welcome to&nbsp;Expo
+//           </ThemedText>
+//         </ThemedView>
+
+//         <ThemedText type="code" style={styles.code}>
+//           get started
+//         </ThemedText>
+
+//         <ThemedView type="backgroundElement" style={styles.stepContainer}>
+//           <HintRow
+//             title="Try editing"
+//             hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
+//           />
+//           <HintRow title="Dev tools" hint={getDevMenuHint()} />
+//           <HintRow
+//             title="Fresh start"
+//             hint={<ThemedText type="code">npm run reset-project</ThemedText>}
+//           />
+//         </ThemedView>
+
+//         {Platform.OS === 'web' && <WebBadge />}
+//       </SafeAreaView>
+//     </ThemedView>
+//   );
+// }
+
+// const styles = StyleSheet.create({
+//   container: {
+//     flex: 1,
+//     justifyContent: 'center',
+//     flexDirection: 'row',
+//   },
+//   safeArea: {
+//     flex: 1,
+//     paddingHorizontal: Spacing.four,
+//     alignItems: 'center',
+//     gap: Spacing.three,
+//     paddingBottom: BottomTabInset + Spacing.three,
+//     maxWidth: MaxContentWidth,
+//   },
+//   heroSection: {
+//     alignItems: 'center',
+//     justifyContent: 'center',
+//     flex: 1,
+//     paddingHorizontal: Spacing.four,
+//     gap: Spacing.four,
+//   },
+//   title: {
+//     textAlign: 'center',
+//   },
+//   code: {
+//     textTransform: 'uppercase',
+//   },
+//   stepContainer: {
+//     gap: Spacing.three,
+//     alignSelf: 'stretch',
+//     paddingHorizontal: Spacing.three,
+//     paddingVertical: Spacing.four,
+//     borderRadius: Spacing.four,
+//   },
+// });
+
+
+import { useEffect, useState } from "react";
+import { View, Text, TextInput, Button, FlatList, StyleSheet, ActivityIndicator, Alert } from "react-native";
+
+import { User, getUsers, createUser, getUserByName  } from "../services/userService";
+import * as AppleAuthentication from 'expo-apple-authentication';
+import { Platform } from "react-native";
 
 export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+    const [users, setUsers] = useState<User[]>([]);
+    const [username, setUsername] = useState("");
+    const [loading, setLoading] = useState(true);
+    const [creating, setCreating] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+    async function loadUsers() {
+        try {
+            setError(null);
+            const data = await getUsers();
+            setUsers(data);
+        } catch (err) {
+            setError("Unable to load users.");
+            console.error(err);
+        } finally {
+            setLoading(false);
+        }
+    }
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+    useEffect(() => {
+        loadUsers();
+    }, []);
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
-  );
+    async function handlePress() {
+      try {
+        const credential = await AppleAuthentication.signInAsync({
+          requestedScopes: [
+            AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+            AppleAuthentication.AppleAuthenticationScope.EMAIL,
+          ],
+        });
+
+        const userName = credential.fullName?.givenName || "Apple User";
+
+        if (await getUserByName(userName)) {
+          return Alert.alert("Apple Sign In", "User with this name already exists.");
+        }
+
+        await createUser({
+          name: userName || "Apple User"
+        });
+
+        return Alert.alert("Apple Sign In", "Apple Sign In Button has been Pressed.");
+      }
+      catch (e: any) {
+        console.error(e);
+        return Alert.alert("Apple Sign In Error", e.message);
+      }
+      finally {
+        await loadUsers();
+      }
+    }
+
+
+    async function handleCreateUser() {
+        const trimmedUsername = username.trim();
+
+        if (!trimmedUsername) {
+            Alert.alert("Validation", "Please enter a username.");
+            return;
+        }
+
+        try {
+            setCreating(true);
+
+            await createUser({ name: trimmedUsername });
+
+            setUsername("");
+            await loadUsers();
+        } catch (err) {
+            Alert.alert("Error", "Failed to create user.");
+            console.error(err);
+        } finally {
+            setCreating(false);
+        }
+    }
+
+    return (
+        <View style={styles.container}>
+            <Text style={styles.title}>My Users</Text>
+
+            <View style={styles.form}>
+                <TextInput
+                    style={styles.input}
+                    placeholder="Enter Username"
+                    value={username}
+                    onChangeText={setUsername}
+                    autoCapitalize="none"
+                />
+
+                <AppleAuthentication.AppleAuthenticationButton
+                  buttonType={AppleAuthentication.AppleAuthenticationButtonType.SIGN_UP}
+                  buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
+                  cornerRadius={8}
+                  style={{ width: 345, height: 40 }}
+                  onPress={handlePress}
+                />
+
+                <Button
+                    title={creating ? "Creating..." : "Create User"}
+                    onPress={handleCreateUser}
+                    disabled={creating}
+                />
+            </View>
+
+            {loading ? (
+                <ActivityIndicator size="large" />
+            ) : error ? (
+                <View>
+                    <Text style={styles.error}>{error}</Text>
+                    <Button title="Retry" onPress={loadUsers} />
+                </View>
+            ) : (
+                <FlatList
+                    data={users}
+                    keyExtractor={(item) => item.id}
+                    renderItem={({ item }) => (
+                        <View style={styles.userCard}>
+                            <Text style={styles.username}>
+                                {item.name}
+                            </Text>
+
+                            <Text style={styles.date}>
+                                {new Date(item.createdAt).toLocaleString()}
+                            </Text>
+
+                            <Text style={styles.id}>
+                                {item.id}
+                            </Text>
+                        </View>
+                    )}
+                    ListEmptyComponent={
+                        <Text style={styles.empty}>
+                            No users found.
+                        </Text>
+                    }
+                    onRefresh={loadUsers}
+                    refreshing={loading}
+                />
+            )}
+        </View>
+    );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
+    container: {
+        flex: 1,
+        padding: 24,
+        paddingTop: 70,
+        backgroundColor: "#f5f5f5",
+    },
+
+    title: {
+        fontSize: 28,
+        fontWeight: "bold",
+        marginBottom: 24,
+    },
+
+    form: {
+        marginBottom: 24,
+        gap: 12,
+    },
+
+    input: {
+        backgroundColor: "white",
+        borderWidth: 1,
+        borderColor: "#ddd",
+        borderRadius: 8,
+        padding: 12,
+        fontSize: 16,
+    },
+
+    userCard: {
+        backgroundColor: "white",
+        padding: 16,
+        borderRadius: 10,
+        marginBottom: 12,
+    },
+
+    username: {
+        fontSize: 18,
+        fontWeight: "600",
+        marginBottom: 8,
+    },
+
+    date: {
+        color: "#666",
+        marginBottom: 8,
+    },
+
+    id: {
+        fontSize: 12,
+        color: "#999",
+    },
+
+    empty: {
+        textAlign: "center",
+        marginTop: 20,
+        color: "#666",
+    },
+
+    error: {
+        color: "red",
+        marginBottom: 12,
+    },
 });
