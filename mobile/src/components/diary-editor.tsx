@@ -26,7 +26,7 @@ export default function DiaryEditor({ entryId }: DiaryEditorProps) {
     const [entry, setEntry] = useState<DiaryEntry | null>(null);
     const [loading, setLoading] = useState(true);
     const [hasChanges, setHasChanges] = useState(false);
-    const [saveStatus, setSaveStatus] = useState("Unsaved changes");
+    const [saveStatus, setSaveStatus] = useState("Saved");
     const [error, setError] = useState<string | null>(null);
 
     const revision = useRef(0);

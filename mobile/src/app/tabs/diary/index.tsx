@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
         fontSize: 30,
         fontWeight: "700",
         color: "#303D35",
-        marginTop: 65,
+        marginTop: 10,
     },
     subtitle: {
         fontSize: 15,

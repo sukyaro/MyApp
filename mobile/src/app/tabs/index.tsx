@@ -520,9 +520,15 @@
 
 import { View, Text, StyleSheet } from "react-native";
 import { useAuth } from "@/context/AuthContext";
+import { getDiaryEntries } from "@/services/diaryService";
 
 export default function HomeScreen() {
     const { user } = useAuth();
+    getEntries();
+
+    async function getEntries() {
+        await getDiaryEntries();
+    }
 
     return (
         <View style={styles.container}>
@@ -556,7 +562,7 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: "#F7F6F2",
         padding: 24,
-        paddingTop: 90,
+        paddingTop: 10,
     },
     greeting: {
         fontSize: 32,
