@@ -24,10 +24,10 @@ export default function AppTabs() {
         <NativeTabs.Trigger.Icon sf="book.fill" md="book" />
       </NativeTabs.Trigger>
 
-      {/* <NativeTabs.Trigger name="profile">
+      <NativeTabs.Trigger name="profile">
         <NativeTabs.Trigger.Label>Profile</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="person.fill" md="person" />
-      </NativeTabs.Trigger> */}
+      </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="memories">
         <NativeTabs.Trigger.Label>Memories</NativeTabs.Trigger.Label>

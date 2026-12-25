@@ -152,7 +152,7 @@ export default function NewMemoryScreen() {
                 onPress={() => router.back()}
                 style={styles.backButton}
             >
-                <Text style={styles.backText}>Back to memories</Text>
+                <Text style={styles.backText}>‹ Back to memories</Text>
             </TouchableOpacity>
             <Text style={styles.heading}>Create a memory</Text>
             <Text style={styles.subtitle}>
